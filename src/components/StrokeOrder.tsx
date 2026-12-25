@@ -37,10 +37,13 @@ export function StrokeOrder({ text, size = 180 }: { text: string; size?: number 
   const [shown, setShown] = useState(total)
   const [run, setRun] = useState(0)
   const [numbers, setNumbers] = useState(true)
+  /** The newest stroke is highlighted only while the learner is playing or stepping through. */
+  const [active, setActive] = useState(false)
   const timer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     setShown(total)
+    setActive(false)
     return () => window.clearInterval(timer.current)
   }, [text, total])
 
@@ -51,6 +54,7 @@ export function StrokeOrder({ text, size = 180 }: { text: string; size?: number 
   const play = () => {
     window.clearInterval(timer.current)
     if (reducedMotion()) return setShown(total)
+    setActive(true)
     setShown(0)
     setRun((r) => r + 1)
     let n = 0
@@ -75,7 +79,7 @@ export function StrokeOrder({ text, size = 180 }: { text: string; size?: number 
               {paths.map((d, i) => {
                 const n = index++
                 if (n >= shown) return null
-                const latest = n === shown - 1 && shown < total + 1
+                const latest = active && n === shown - 1
                 return (
                   <path
                     key={`s${i}-${run}`}
@@ -105,7 +109,7 @@ export function StrokeOrder({ text, size = 180 }: { text: string; size?: number 
       </div>
       <figcaption className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
         <button type="button" className="label min-h-11 border-b border-ink" onClick={play}>▶ Play</button>
-        <button type="button" className="label min-h-11 border-b border-ink" onClick={() => setShown((s) => (s >= total ? 1 : s + 1))}>Next stroke</button>
+        <button type="button" className="label min-h-11 border-b border-ink" onClick={() => { setActive(true); setShown((s) => (s >= total ? 1 : s + 1)) }}>Next stroke</button>
         <button type="button" className="label min-h-11 border-b border-ink" aria-pressed={numbers} onClick={() => setNumbers(!numbers)}>Numbers: {numbers ? 'on' : 'off'}</button>
         <span className="text-xs text-soft" aria-live="polite">{Math.min(shown, total)} / {total} strokes</span>
       </figcaption>

@@ -281,9 +281,9 @@ function basicRows(script: 'hiragana' | 'katakana'): (KanaItem | null)[][] {
       return [c, s]
     })
     if (r === 7) return [items[0]!, null, items[1]!, null, items[2]!]
-    if (r === 9) return [items[0]!, null, null, null, items[1]!, items[2]!]
+    if (r === 9) return [items[0]!, null, null, null, items[1]!]
     return items
-  })
+  }).concat([[[script === 'hiragana' ? 'ん' : 'ン', 'n', ['nn']], null, null, null, null]])
 }
 
 const chunk = <T,>(xs: T[], n: number) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n))

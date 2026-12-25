@@ -58,7 +58,7 @@ export default function JlptPage() {
       </p>
 
       <div className="mt-8 grid max-w-md grid-cols-3 gap-px border border-line bg-line" role="group" aria-label="Level">
-        {LEVELS.map((l) => <button key={l} type="button" aria-pressed={l === level} onClick={() => { setLevel(l); setLast(null) }} className={`min-h-14 font-display text-2xl ${l === level ? 'bg-red text-[#f4f0e7]' : 'bg-paper hover:bg-muted'}`}>{l.toUpperCase()}</button>)}
+        {LEVELS.map((l) => <button key={l} type="button" aria-pressed={l === level} onClick={() => { setLevel(l); setLast(null) }} className={`min-h-14 font-display text-2xl ${l === level ? 'bg-red text-paper' : 'bg-paper hover:bg-muted'}`}>{l.toUpperCase()}</button>)}
       </div>
 
       {last && (

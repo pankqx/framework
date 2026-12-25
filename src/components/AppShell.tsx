@@ -7,7 +7,7 @@ export const NAV = [
   { to: '/app', jp: '今日', label: 'Today', end: true, mobile: true },
   { to: '/app/curriculum', jp: '道', label: 'Curriculum', end: false, mobile: true },
   { to: '/app/review', jp: '復習', label: 'Revision', end: false, mobile: true },
-  { to: '/app/japan', jp: '日本', label: 'Live in Japan', end: false, mobile: true },
+  { to: '/app/japan', jp: '日本', label: 'Live in Japan', short: 'Japan', end: false, mobile: true },
   { to: '/app/kana', jp: 'かな', label: 'Kana Dojo', end: false, mobile: false },
   { to: '/app/vocab', jp: '語彙', label: 'Vocabulary', end: false, mobile: false },
   { to: '/app/kanji', jp: '漢字', label: 'Kanji Lab', end: false, mobile: false },
@@ -21,7 +21,7 @@ export const NAV = [
   { to: '/app/analytics', jp: '分析', label: 'Analytics', end: false, mobile: false },
   { to: '/app/settings', jp: '設定', label: 'Settings', end: false, mobile: false },
 ]
-const MOBILE_NAV = [...NAV.filter((n) => n.mobile), { to: '/app/more', jp: '全部', label: 'More', end: false, mobile: true }]
+const MOBILE_NAV = [...NAV.filter((n) => n.mobile), { to: '/app/more', jp: '全部', label: 'More', short: 'More', end: false, mobile: true }]
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 ${isActive ? 'text-red' : ''}`}
           >
             <span className="font-jp text-lg leading-none font-bold">{item.jp}</span>
-            <span className="text-[0.625rem] tracking-widest uppercase">{item.label}</span>
+            <span className="text-[0.625rem] tracking-widest uppercase">{('short' in item && item.short) || item.label}</span>
           </NavLink>
         ))}
       </nav>

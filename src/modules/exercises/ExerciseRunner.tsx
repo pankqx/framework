@@ -150,7 +150,7 @@ export function ExerciseRunner({
             {options.map((o) => {
               const right = o.text === exercise.options[0]!.text
               const picked = response?.kind === 'mcq' && response.text === o.text
-              const tone = !response ? 'bg-paper hover:bg-muted' : right ? 'bg-ink text-paper' : picked ? 'bg-red text-[#f4f0e7]' : 'bg-paper opacity-50'
+              const tone = !response ? 'bg-paper hover:bg-muted' : right ? 'bg-ink text-paper' : picked ? 'bg-red text-paper' : 'bg-paper opacity-50'
               return (
                 <button key={o.text} type="button" disabled={!!response} onClick={() => answer({ kind: 'mcq', text: o.text })} className={`flex min-h-14 items-center justify-between gap-3 px-4 py-3 text-left text-lg transition-colors ${tone}`}>
                   <JP text={o.text} />

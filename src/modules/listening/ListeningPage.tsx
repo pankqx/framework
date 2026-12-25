@@ -46,7 +46,7 @@ export default function ListeningPage() {
           </p>
           <div className="mt-6 grid grid-cols-3 gap-px border border-line bg-line">
             {(['n5', 'n4', 'n3'] as const).map((l) => (
-              <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)} className={`min-h-14 ${level === l ? 'bg-red text-[#f4f0e7]' : 'bg-paper'}`}>
+              <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)} className={`min-h-14 ${level === l ? 'bg-red text-paper' : 'bg-paper'}`}>
                 <span className="block font-display text-xl">{LEVEL_LABEL[l].replace('JLPT ', '')}</span><span className="label">{LISTENING.filter((e) => e.level === l).length} items</span>
               </button>
             ))}

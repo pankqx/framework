@@ -53,7 +53,7 @@ export default function KanjiPage() {
         <ul className="grid h-fit grid-cols-6 gap-px border border-line bg-line sm:grid-cols-10 lg:grid-cols-6" aria-label="Kanji">
           {KANJI.map((e) => (
             <li key={e.char}>
-              <button type="button" lang="ja" aria-label={`${e.char}, ${e.meaning}`} aria-pressed={e === selected} onClick={() => setSelected(e)} className={`aspect-square w-full font-jp-serif text-2xl font-black ${e === selected ? 'bg-red text-[#f4f0e7]' : 'bg-paper hover:bg-muted'}`}>{e.char}</button>
+              <button type="button" lang="ja" aria-label={`${e.char}, ${e.meaning}`} aria-pressed={e === selected} onClick={() => setSelected(e)} className={`aspect-square w-full font-jp-serif text-2xl font-black ${e === selected ? 'bg-red text-paper' : 'bg-paper hover:bg-muted'}`}>{e.char}</button>
             </li>
           ))}
         </ul>
@@ -61,13 +61,13 @@ export default function KanjiPage() {
         <article className="fade-up" key={selected.char}>
           <div className="grid grid-cols-[auto_1fr] items-end gap-6 border-t border-ink pt-4">
             <p lang="ja" className="font-jp-serif text-[9rem] leading-none font-black md:text-[12rem]">{selected.char}</p>
-            <dl className="pb-3">
-              <dt className="label text-soft">Meaning</dt><dd className="font-display text-3xl tracking-tight">{selected.meaning}</dd>
-              <div className="mt-3 grid grid-cols-2 gap-x-4">
+            <div className="pb-3">
+              <dl><dt className="label text-soft">Meaning</dt><dd className="font-display text-3xl tracking-tight">{selected.meaning}</dd></dl>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4">
                 <div><dt className="label text-soft">Strokes</dt><dd className="font-display text-2xl">{selected.strokes}</dd></div>
                 <div><dt className="label text-soft">Radical</dt><dd lang="ja" className="font-jp text-2xl">{selected.radical}</dd></div>
-              </div>
-            </dl>
+              </dl>
+            </div>
           </div>
           <dl className="mt-6 grid gap-px border border-line bg-line sm:grid-cols-2">
             <div className="bg-paper p-4"><dt className="label text-soft">On’yomi (Chinese-derived)</dt><dd lang="ja" className="mt-1 font-jp text-xl">{selected.on.join('、') || '—'}</dd></div>

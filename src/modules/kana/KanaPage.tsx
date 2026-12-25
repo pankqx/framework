@@ -95,7 +95,7 @@ export default function KanaPage() {
                         aria-pressed={isSel}
                         aria-label={`${item[0]}, ${item[1]}${st ? `, ${st}` : ''}`}
                         onClick={() => setSelected(item)}
-                        className={`relative flex min-h-16 flex-col items-center justify-center py-2 ${isSel ? 'bg-red text-[#f4f0e7]' : 'bg-paper hover:bg-muted'}`}
+                        className={`relative flex min-h-16 flex-col items-center justify-center py-2 ${isSel ? 'bg-red text-paper' : 'bg-paper hover:bg-muted'}`}
                       >
                         <span lang="ja" className={`font-jp text-2xl font-bold ${st === 'strong' && !isSel ? 'underline decoration-blue decoration-2 underline-offset-4' : ''}`}>{item[0]}</span>
                         <span className={`text-[0.7rem] ${isSel ? '' : 'text-soft'}`}>{item[1]}</span>

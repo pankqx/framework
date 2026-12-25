@@ -8,8 +8,8 @@
   --ink: #171717;
   --ink-soft: #5c5850;
   --line: #17171726;
-  --red: #e64d36;
-  --blue: #5269e8;
+  --red: #b93420;
+  --blue: #4256d6;
 }
 [data-theme='dark'] {
   --paper: #141414;
@@ -98,7 +98,7 @@ body::before {
   .btn-solid {
     background: var(--red);
     border-color: var(--red);
-    color: #f4f0e7;
+    color: var(--paper);
   }
   .btn-solid:hover:not(:disabled) {
     background: var(--ink);
