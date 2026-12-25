@@ -70,7 +70,7 @@ export default function SettingsPage() {
         {confirming ? (
           <div className="mt-4 flex flex-wrap gap-3" role="alert">
             {/* A full reload, not a client-side route change: the app guard would otherwise redirect to onboarding mid-transition. */}
-            <button type="button" className="btn btn-solid" onClick={async () => { await reset.mutateAsync(); window.location.replace('/') }}>Yes, erase everything</button>
+            <button type="button" className="btn btn-solid" onClick={async () => { await reset.mutateAsync(); window.location.replace(import.meta.env.BASE_URL) }}>Yes, erase everything</button>
             <button type="button" className="btn" onClick={() => setConfirming(false)}>Cancel</button>
           </div>
         ) : (

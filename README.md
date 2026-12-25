@@ -63,6 +63,8 @@ To change model or provider later, change the secrets — no app code changes. N
 
 Static build (`npm run build` → `dist/`).
 
+- **GitHub Pages (live):** `.github/workflows/pages.yml` tests, builds with `BASE_PATH=/framework/` and publishes to https://pankqx.github.io/framework/ on every push to `main`. Pages cannot send HTTP headers, so that build puts the security policy in a `<meta>` tag, and `404.html` (a copy of the app) makes deep links work.
+
 - **Vercel:** import the repo; framework preset Vite. `vercel.json` already rewrites all routes to `index.html` and sets the security headers.
 - **Cloudflare Pages:** build command `npm run build`, output `dist`. `public/_redirects` handles routing and `public/_headers` the security headers.
 

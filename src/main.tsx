@@ -12,7 +12,8 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
-        <BrowserRouter>
+        {/* BASE_URL is '/' normally and '/framework/' on GitHub Pages (see vite.config.ts). */}
+        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
           <App />
         </BrowserRouter>
       </MotionConfig>
