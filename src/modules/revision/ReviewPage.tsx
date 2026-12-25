@@ -37,7 +37,7 @@ export default function ReviewPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-8 md:px-10 md:py-12">
-      <header className="flex items-end justify-between gap-4 pb-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 pb-8">
         <div>
           <p lang="ja" className="font-jp-serif text-7xl font-black md:text-8xl">復習</p>
           <h1 className="mt-3 font-display text-4xl tracking-tight">Revision</h1>

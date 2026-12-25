@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Choice } from '@/components/Choice'
 import { useLearner, useResetLearner, useUpdateLearner } from '@/modules/learner/hooks'
 import { repository, storagePersistent, supabaseConfigured } from '@/modules/learner/repository'
@@ -10,7 +10,6 @@ export default function SettingsPage() {
   const { data } = useLearner()
   const update = useUpdateLearner()
   const reset = useResetLearner()
-  const navigate = useNavigate()
   const [draft, setDraft] = useState<Goals | null>(data?.goals ?? null)
   const [confirming, setConfirming] = useState(false)
   if (!draft || !data?.goals) return null
@@ -70,7 +69,8 @@ export default function SettingsPage() {
         <p className="mt-4 leading-relaxed text-soft">Deletes your profile, goals, answers and study history from this browser. This cannot be undone.</p>
         {confirming ? (
           <div className="mt-4 flex flex-wrap gap-3" role="alert">
-            <button type="button" className="btn btn-solid" onClick={async () => { await reset.mutateAsync(); navigate('/') }}>Yes, erase everything</button>
+            {/* A full reload, not a client-side route change: the app guard would otherwise redirect to onboarding mid-transition. */}
+            <button type="button" className="btn btn-solid" onClick={async () => { await reset.mutateAsync(); window.location.replace('/') }}>Yes, erase everything</button>
             <button type="button" className="btn" onClick={() => setConfirming(false)}>Cancel</button>
           </div>
         ) : (

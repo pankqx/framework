@@ -63,7 +63,9 @@ function RolePlay({ scenario }: { scenario: Scenario }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, run])
 
-  useEffect(() => end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), [log, answered, heard])
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [log, answered, heard])
 
   const record = (ok: boolean, response: string) =>
     update.mutate((s) => {

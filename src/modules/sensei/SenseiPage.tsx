@@ -40,7 +40,9 @@ export default function SenseiPage() {
   const [challengeResult, setChallengeResult] = useState<RunSummary | null>(null)
   const conversationId = useRef(newId())
   const endRef = useRef<HTMLDivElement>(null)
-  useEffect(() => endRef.current?.scrollIntoView({ block: 'nearest' }), [messages, busy])
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [messages, busy])
   if (!data) return null
   const context = buildContext(data)
   const active = MODES.find((m) => m.id === mode)!
