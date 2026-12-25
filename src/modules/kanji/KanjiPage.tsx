@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { JP } from '@/components/JP'
+import { StrokeOrder, TracePad } from '@/components/StrokeOrder'
 import { KANJI, SIMILAR, type KanjiEntry } from '@/content/kanji'
 import { ExerciseRunner, type RunSummary } from '@/modules/exercises/ExerciseRunner'
 import { shuffled } from '@/modules/exercises/evaluate'
@@ -95,7 +96,12 @@ export default function KanjiPage() {
             </section>
           ))}
 
-          <WritingPad char={selected.char} strokes={selected.strokes} />
+          <section className="mt-8">
+            <h2 className="label text-soft">Stroke order</h2>
+            <div className="mt-3"><StrokeOrder text={selected.char} /></div>
+          </section>
+
+          <TracePad char={selected.char} strokes={selected.strokes} />
 
           <button type="button" className="btn mt-8" disabled={hasCard} onClick={() => update.mutate((s) => void s.cards.push(newCard('kanji', `kanji:${selected.char}`, selected.char, `${selected.meaning} — ${selected.compounds.map(([w, r]) => `${w}（${r}）`).join('、')}`, new Date(), [...selected.on, ...selected.kun].join('、'))))}>
             {hasCard ? 'In your revision deck' : 'Add to revision'}
@@ -103,38 +109,5 @@ export default function KanjiPage() {
         </article>
       </div>
     </div>
-  )
-}
-
-/** Free-hand tracing. It does not judge strokes: no stroke-order data ships with this build. */
-function WritingPad({ char, strokes }: { char: string; strokes: number }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  const drawing = useRef(false)
-  const [count, setCount] = useState(0)
-  const [guide, setGuide] = useState(true)
-  const clear = () => { const c = ref.current; c?.getContext('2d')?.clearRect(0, 0, c.width, c.height); setCount(0) }
-  useEffect(clear, [char])
-  const pos = (e: React.PointerEvent<HTMLCanvasElement>) => { const r = e.currentTarget.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 300, ((e.clientY - r.top) / r.height) * 300] as const }
-  return (
-    <section className="mt-8">
-      <h2 className="label text-soft">Writing practice</h2>
-      <div className="relative mt-3 aspect-square w-full max-w-[300px] border border-ink bg-paper">
-        {guide && <span lang="ja" aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center font-jp-serif text-[220px] leading-none font-black opacity-10">{char}</span>}
-        <canvas
-          ref={ref} width={300} height={300} className="absolute inset-0 h-full w-full touch-none" aria-label={`Drawing area for ${char}`}
-          onPointerDown={(e) => { drawing.current = true; e.currentTarget.setPointerCapture(e.pointerId); const ctx = e.currentTarget.getContext('2d')!; const [x, y] = pos(e); ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = getComputedStyle(e.currentTarget).color; ctx.beginPath(); ctx.moveTo(x, y) }}
-          onPointerMove={(e) => { if (!drawing.current) return; const ctx = e.currentTarget.getContext('2d')!; const [x, y] = pos(e); ctx.lineTo(x, y); ctx.stroke() }}
-          onPointerUp={() => { if (drawing.current) { drawing.current = false; setCount((n) => n + 1) } }}
-        />
-      </div>
-      <p className="mt-2 text-sm" aria-live="polite">Strokes drawn: <strong>{count}</strong> / {strokes}{count === strokes ? ' — stroke count matches.' : count > strokes ? ' — too many strokes; clear and try again.' : ''}</p>
-      <div className="mt-2 flex gap-4">
-        <button type="button" className="label min-h-11 border-b border-ink" onClick={clear}>Clear</button>
-        <button type="button" className="label min-h-11 border-b border-ink" aria-pressed={guide} onClick={() => setGuide(!guide)}>Guide: {guide ? 'on' : 'off'}</button>
-      </div>
-      <p className="mt-3 border-l-2 border-blue pl-3 text-xs leading-relaxed text-soft">
-        Animated stroke order is not available yet: it needs a stroke-path dataset (for example KanjiVG, CC BY-SA 3.0) which is not bundled. This pad only counts your strokes — it cannot check their order or shape.
-      </p>
-    </section>
   )
 }

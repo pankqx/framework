@@ -7,6 +7,7 @@ export const NAV = [
   { to: '/app', jp: '今日', label: 'Today', end: true, mobile: true },
   { to: '/app/curriculum', jp: '道', label: 'Curriculum', end: false, mobile: true },
   { to: '/app/review', jp: '復習', label: 'Revision', end: false, mobile: true },
+  { to: '/app/kana', jp: 'かな', label: 'Kana Dojo', end: false, mobile: false },
   { to: '/app/kanji', jp: '漢字', label: 'Kanji Lab', end: false, mobile: false },
   { to: '/app/sensei', jp: '先生', label: 'AI Sensei', end: false, mobile: true },
   { to: '/app/reading', jp: '読む', label: 'Reading', end: false, mobile: false },
