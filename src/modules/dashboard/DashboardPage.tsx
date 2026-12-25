@@ -232,9 +232,10 @@ export default function DashboardPage() {
 
 function Stat({ label, value, note, accent = false }: { label: string; value: string; note: string; accent?: boolean }) {
   return (
-    <div className="bg-paper p-4">
+    <div className="min-w-0 bg-paper p-4">
       <dt className="label text-soft">{label}</dt>
-      <dd className={`mt-2 font-display text-4xl tracking-tight ${accent ? 'text-red' : ''}`}>{value}</dd>
+      {/* Long values such as “Foundation” step down a size so they never spill out of the box. */}
+      <dd className={`mt-2 font-display tracking-tight break-words ${value.length > 5 ? 'text-2xl leading-10' : 'text-4xl'} ${accent ? 'text-red' : ''}`}>{value}</dd>
       <dd className="label text-soft">{note}</dd>
     </div>
   )
