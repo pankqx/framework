@@ -8,8 +8,8 @@
   --ink: #171717;
   --ink-soft: #5c5850;
   --line: #17171726;
-  --red: #e64d36;
-  --blue: #5269e8;
+  --red: #b93420;
+  --blue: #4256d6;
 }
 [data-theme='dark'] {
   --paper: #141414;
@@ -98,7 +98,7 @@ body::before {
   .btn-solid {
     background: var(--red);
     border-color: var(--red);
-    color: #f4f0e7;
+    color: var(--paper);
   }
   .btn-solid:hover:not(:disabled) {
     background: var(--ink);
@@ -127,4 +127,17 @@ body::before {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Stroke-order animation: paths use pathLength="1", so dashing 1 → 0 draws each stroke. */
+@keyframes kvg-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.kvg-draw {
+  stroke-dasharray: 1;
+  animation: kvg-draw 0.55s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kvg-draw { animation: none; stroke-dasharray: none; }
 }

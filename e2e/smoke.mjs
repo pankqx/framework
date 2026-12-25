@@ -5,12 +5,14 @@ import assert from 'node:assert/strict'
 
 const shots = process.env.SHOTS
 const server = await preview({ preview: { port: 4179, strictPort: true }, logLevel: 'silent' })
-const browser = await chromium.launch({ channel: 'chrome' })
+// CHROME_PATH lets CI or a machine without Google Chrome use any Chromium build.
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : { channel: 'chrome' })
 // Load the real content modules so the test answers from the same data the app uses.
 const loader = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' })
 const { lessonBySlug } = await loader.ssrLoadModule('/src/content/lessons.ts')
 const { shuffled } = await loader.ssrLoadModule('/src/modules/exercises/evaluate.ts')
 const { examQuestions } = await loader.ssrLoadModule('/src/content/jlpt.ts')
+const konbini = (await loader.ssrLoadModule('/src/content/japan.ts')).scenarioBySlug('konbini')
 
 async function solve(page, exercises) {
   for (let i = 0; i < exercises.length; i++) {
@@ -39,8 +41,16 @@ async function run(name, viewport) {
   page.on('console', (m) => m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text()) && errors.push(`${name}: ${m.text()}`))
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`))
   const shot = async (label) => shots && (await page.waitForTimeout(900), await page.screenshot({ path: `${shots}/${name}-${label}.png`, fullPage: label !== 'hero' }))
-  const noOverflow = async (label) =>
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${name}: horizontal overflow on ${label}`)
+  const noOverflow = async (label) => {
+    const wide = await page.evaluate(() => {
+      if (document.documentElement.scrollWidth <= window.innerWidth + 1) return null
+      const over = (e) => e.getBoundingClientRect().right > window.innerWidth + 1
+      const el = [...document.querySelectorAll('body *')].find((e) => over(e) && ![...e.children].some(over)) ??
+        [...document.querySelectorAll('body *')].reverse().find((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'visible')
+      return (el ? `${el.tagName.toLowerCase()}.${el.className} “${(el.textContent ?? '').slice(0, 40)}”` : 'unknown element') + ` (${document.documentElement.scrollWidth} > ${window.innerWidth})`
+    })
+    assert.equal(wide, null, `${name}: horizontal overflow on ${label}: ${wide}`)
+  }
 
   // Landing
   await page.goto(base)
@@ -191,12 +201,29 @@ async function run(name, viewport) {
   for (const [path, text] of [
     ['kanji', 'Readings in real words'], ['sensei', 'Sensei is not connected yet'], ['reading', 'Reading Studio'], ['listening', 'Speaking & Listening Studio'],
     ['writing', 'Writing Studio'], ['tech', 'Technical vocabulary'], ['analytics', 'Total study time'], ['more', 'Everything'],
+    ['kana', 'Every hiragana and katakana'], ['vocab', 'Add deck to revision'], ['japan', 'Role-play the conversations'], ['listening?tab=shadow', 'Shadowing means'],
   ]) {
     await page.goto(`${base}/app/${path}`)
     await page.getByText(text).first().waitFor()
     await noOverflow(path)
-    if (['kanji', 'sensei', 'analytics'].includes(path)) await shot(path)
+    if (['kanji', 'sensei', 'analytics', 'kana', 'vocab', 'japan'].includes(path)) await shot(path.replace(/\W.*/, ''))
   }
+  // Kana Dojo: stroke order loads, and a drill runs and is recorded
+  await page.goto(`${base}/app/kana`)
+  await page.getByText(/\d+ \/ \d+ strokes/).first().waitFor()
+  await page.getByRole('button', { name: 'Play', exact: false }).first().click()
+
+  // Live in Japan: play the convenience-store role-play through in Choose mode
+  await page.goto(`${base}/app/japan/konbini`)
+  for (const [i, step] of konbini.steps.entries()) {
+    await page.getByText(`Your turn · ${i + 1} / ${konbini.steps.length}`).waitFor()
+    await page.getByRole('button', { name: step.reply[0][0], exact: true }).click()
+    await page.getByRole('button', { name: i + 1 < konbini.steps.length ? /^Next/ : /^Finish/ }).click()
+  }
+  await page.getByText(`${konbini.steps.length} of ${konbini.steps.length} on the first try`).waitFor()
+  await noOverflow('role-play')
+  await shot('roleplay')
+
   await page.goto(`${base}/app/sensei`)
   await page.getByRole('tab', { name: /Challenge/ }).click()
   await page.getByText(/exercises drawn from lessons covering the concepts you most recently got wrong/).waitFor()

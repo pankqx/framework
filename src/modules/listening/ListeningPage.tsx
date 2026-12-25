@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Shadowing } from './Shadowing'
 import { AudioButton, useTts } from '@/components/AudioButton'
 import { LISTENING, SPEAKING_PHRASES } from '@/content/studio'
 import { ExerciseRunner, type RunSummary } from '@/modules/exercises/ExerciseRunner'
@@ -16,7 +18,8 @@ const PERMISSION_COPY: Record<MicPermission, string> = {
 }
 
 export default function ListeningPage() {
-  const [tab, setTab] = useState<'listen' | 'speak'>('listen')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<'listen' | 'speak' | 'shadow'>(() => (params.get('tab') === 'shadow' ? 'shadow' : params.get('tab') === 'speak' ? 'speak' : 'listen'))
   const [level, setLevel] = useState<Level>('n5')
   const [running, setRunning] = useState(false)
   const [result, setResult] = useState<RunSummary | null>(null)
@@ -27,9 +30,9 @@ export default function ListeningPage() {
     <div className="mx-auto max-w-3xl px-5 py-8 md:px-10 md:py-12">
       <p lang="ja" className="font-jp-serif text-7xl font-black md:text-8xl">聴く・話す</p>
       <h1 className="mt-3 font-display text-4xl tracking-tight">Speaking & Listening Studio</h1>
-      <div role="tablist" className="mt-6 grid grid-cols-2 gap-px border border-line bg-line">
-        {(['listen', 'speak'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} type="button" onClick={() => { setTab(t); setRunning(false) }} className={`label min-h-12 ${tab === t ? 'bg-ink text-paper' : 'bg-paper'}`}>{t === 'listen' ? 'Listening' : 'Speaking'}</button>
+      <div role="tablist" className="mt-6 grid grid-cols-3 gap-px border border-line bg-line">
+        {(['listen', 'speak', 'shadow'] as const).map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} type="button" onClick={() => { setTab(t); setRunning(false) }} className={`label min-h-12 ${tab === t ? 'bg-ink text-paper' : 'bg-paper'}`}>{t === 'listen' ? 'Listening' : t === 'speak' ? 'Speaking' : 'Shadowing'}</button>
         ))}
       </div>
 
@@ -43,7 +46,7 @@ export default function ListeningPage() {
           </p>
           <div className="mt-6 grid grid-cols-3 gap-px border border-line bg-line">
             {(['n5', 'n4', 'n3'] as const).map((l) => (
-              <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)} className={`min-h-14 ${level === l ? 'bg-red text-[#f4f0e7]' : 'bg-paper'}`}>
+              <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)} className={`min-h-14 ${level === l ? 'bg-red text-paper' : 'bg-paper'}`}>
                 <span className="block font-display text-xl">{LEVEL_LABEL[l].replace('JLPT ', '')}</span><span className="label">{LISTENING.filter((e) => e.level === l).length} items</span>
               </button>
             ))}
@@ -54,6 +57,7 @@ export default function ListeningPage() {
       ))}
 
       {tab === 'speak' && <Speaking />}
+      {tab === 'shadow' && <Shadowing />}
     </div>
   )
 }

@@ -7,9 +7,11 @@ import { LEVEL_LABEL } from '@/modules/learner/types'
 import { useLearner } from '@/modules/learner/hooks'
 import { lessonsIn } from '@/content/lessons'
 
-function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; delay?: number; className?: string }) {
+function Reveal({ children, delay = 0, className = '', as = 'div' }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'li' }) {
+  // Rendered as the list item itself inside lists, so <ul>/<ol> keep valid children for screen readers.
+  const Tag = as === 'li' ? motion.li : motion.div
   return (
-    <motion.div
+    <Tag
       className={className}
       initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -17,7 +19,7 @@ function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; 
       transition={{ duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] }}
     >
       {children}
-    </motion.div>
+    </Tag>
   )
 }
 
@@ -68,7 +70,10 @@ const SENSEI_MODES = [
 ] as const
 
 const STUDIOS = [
-  ['漢字', 'Kanji Lab', 'Readings in real vocabulary, radicals, look-alike comparisons and a tracing pad.', true],
+  ['日本', 'Live in Japan', 'Role-play the konbini, the station, the clinic and more, by choosing or speaking your reply, with cultural notes.', true],
+  ['かな', 'Kana Dojo', 'All hiragana and katakana with animated stroke order, sound, tracing and drills that track your weak kana.', true],
+  ['漢字', 'Kanji Lab', 'Animated stroke order, readings in real vocabulary, radicals, look-alike comparisons and tracing.', true],
+  ['影', 'Shadowing', 'Speak along with every line at three speeds and play your own voice back against the model.', true],
   ['復習', 'Spaced revision', 'Again · Hard · Good · Easy — scheduled around your own recall, with custom cards.', true],
   ['聴・話', 'Speaking & Listening Studio', 'Slow and natural playback, transcripts on demand, honest microphone states.', true],
   ['読・書', 'Reading & Writing Studio', 'Graded passages with furigana control; sentences, paragraphs and a diary with feedback.', true],
@@ -151,14 +156,12 @@ export default function LandingPage() {
             </Reveal>
             <ul className="col-span-12 md:col-span-4 md:col-start-9">
               {VERBS.map(([jp, romaji, en], i) => (
-                <Reveal key={jp} delay={i * 0.06}>
-                  <li className="flex items-baseline justify-between border-b border-line py-3">
+                <Reveal key={jp} delay={i * 0.06} as="li" className="flex items-baseline justify-between border-b border-line py-3">
                     <span lang="ja" className="font-jp-serif text-3xl font-black">{jp}</span>
                     <span className="text-right">
                       <span className="block text-sm">{en}</span>
                       <span className="label text-soft">{romaji}</span>
                     </span>
-                  </li>
                 </Reveal>
               ))}
             </ul>
@@ -170,14 +173,12 @@ export default function LandingPage() {
           <SectionHead no="02" jp="違い" title="Why KOTOBA is different" />
           <ol className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2">
             {DIFFERENT.map(([title, body], i) => (
-              <Reveal key={title} delay={(i % 2) * 0.08} className={i % 2 ? 'md:mt-20' : ''}>
-                <li className="grid grid-cols-[auto_1fr] gap-x-6">
+              <Reveal key={title} delay={(i % 2) * 0.08} as="li" className={`grid grid-cols-[auto_1fr] gap-x-6 ${i % 2 ? 'md:mt-20' : ''}`}>
                   <span aria-hidden className="font-display text-7xl leading-none text-red italic">{i + 1}</span>
                   <div>
                     <h3 className="font-display text-2xl tracking-tight md:text-3xl">{title}</h3>
                     <p className="mt-3 max-w-md leading-relaxed text-soft">{body}</p>
                   </div>
-                </li>
               </Reveal>
             ))}
           </ol>
@@ -191,7 +192,7 @@ export default function LandingPage() {
               Six stages. One continuous road from <span lang="ja" className="font-jp-serif font-black">あ</span> to nuance.
             </p>
           </div>
-          <ol className="mt-12 flex snap-x snap-mandatory gap-px overflow-x-auto border-y border-ink bg-ink px-px md:grid md:grid-cols-6 md:overflow-visible">
+          <ol tabIndex={0} aria-label="The six stages (scrolls sideways on small screens)" className="mt-12 flex snap-x snap-mandatory gap-px overflow-x-auto border-y border-ink bg-ink px-px md:grid md:grid-cols-6 md:overflow-visible">
             {CURRICULUM.map((stage, i) => (
               <li key={stage.level} className="flex min-w-[68vw] snap-start flex-col bg-paper p-5 sm:min-w-[40vw] md:min-w-0">
                 <span className="label text-soft">{String(i).padStart(2, '0')}</span>

@@ -34,7 +34,7 @@ export default function CurriculumPage() {
                     <p className="mt-1 text-sm leading-relaxed text-soft">{stage.summary}</p>
                     <p className="label mt-2 text-soft">{progress.total ? `${progress.done} / ${progress.total} lessons completed` : 'No lessons published yet'}</p>
                     <p className="mt-2 flex flex-wrap gap-2">
-                      {stage.level === current && <span className="label bg-red px-2 py-1 text-[#f4f0e7]">You are here</span>}
+                      {stage.level === current && <span className="label bg-red px-2 py-1 text-paper">You are here</span>}
                       {stage.level === target && <span className="label border border-ink px-2 py-1">Your target</span>}
                     </p>
                   </div>

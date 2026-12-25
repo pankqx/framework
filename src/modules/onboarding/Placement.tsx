@@ -90,7 +90,7 @@ export function Placement({ onDone }: { onDone: (outcome: PlacementOutcome) => v
             : isRight
               ? 'bg-ink text-paper'
               : isPicked
-                ? 'bg-red text-[#f4f0e7]'
+                ? 'bg-red text-paper'
                 : 'bg-paper opacity-50'
           return (
             <button key={o.id} type="button" disabled={revealed} onClick={() => choose(o.id)} className={`flex min-h-16 items-center justify-between gap-3 px-4 py-3 text-left font-jp text-xl transition-colors ${tone}`}>
