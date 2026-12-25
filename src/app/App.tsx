@@ -13,6 +13,7 @@ const LessonPage = lazy(() => import('@/modules/lessons/LessonPage'))
 const ReviewPage = lazy(() => import('@/modules/revision/ReviewPage'))
 const KanjiPage = lazy(() => import('@/modules/kanji/KanjiPage'))
 const KanaPage = lazy(() => import('@/modules/kana/KanaPage'))
+const VocabPage = lazy(() => import('@/modules/vocab/VocabPage'))
 const SenseiPage = lazy(() => import('@/modules/sensei/SenseiPage'))
 const ReadingPage = lazy(() => import('@/modules/reading/ReadingPage'))
 const ListeningPage = lazy(() => import('@/modules/listening/ListeningPage'))
@@ -58,6 +59,7 @@ export function App() {
           <Route path="lesson/:slug" element={<LessonPage />} />
           <Route path="review" element={<ReviewPage />} />
           <Route path="kana" element={<KanaPage />} />
+          <Route path="vocab" element={<VocabPage />} />
           <Route path="kanji" element={<KanjiPage />} />
           <Route path="sensei" element={<SenseiPage />} />
           <Route path="reading" element={<ReadingPage />} />

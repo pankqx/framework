@@ -3,9 +3,10 @@ import type { Lesson } from '@/modules/lessons/types'
 import { LEVELS, type LessonCompletion, type Level } from '@/modules/learner/types'
 import { KANA_LESSONS } from './kana'
 import { CORE_LESSONS } from './lessons-core'
+import { N5_LESSONS } from './lessons-n5'
 
 /** All published lessons, in curriculum order (level → module order → file order). */
-export const LESSONS: Lesson[] = [...KANA_LESSONS, ...CORE_LESSONS]
+export const LESSONS: Lesson[] = [...KANA_LESSONS, ...CORE_LESSONS, ...N5_LESSONS]
   .map((lesson, i) => ({ lesson, i }))
   .sort((a, b) => {
     const level = LEVELS.indexOf(a.lesson.level) - LEVELS.indexOf(b.lesson.level)

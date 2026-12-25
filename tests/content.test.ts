@@ -118,3 +118,34 @@ describe('AI Sensei', () => {
     expect(buildContext(state).weakConcepts).toEqual(['Conditional ～と'])
   })
 })
+
+import { ALL_WORDS, DECKS, deckQuiz } from '@/content/vocab'
+import { groupItems, kanaDrill, kanaGroups } from '@/content/kana'
+import strokes from '@/content/strokes.json'
+
+describe('vocabulary decks', () => {
+  it('every word appears once, with reading and meaning, and quizzes are unambiguous', () => {
+    expect(new Set(ALL_WORDS.map((w) => w[0])).size).toBe(ALL_WORDS.length)
+    for (const [written, kana, meaning] of ALL_WORDS) {
+      expect(written && kana && meaning, written).toBeTruthy()
+      expect(/^[\u3041-\u309f\u30a0-\u30ff]+$/.test(kana), `${written}: reading must be kana`).toBe(true)
+    }
+    for (const d of DECKS) deckQuiz(d, 'seed').forEach(wellFormed)
+  })
+})
+
+describe('kana dojo and stroke data', () => {
+  it('drills are well formed for every group and script', () => {
+    for (const script of ['hiragana', 'katakana'] as const) {
+      const groups = kanaGroups(script)
+      expect(groupItems(groups.slice(0, 1))).toHaveLength(46)
+      for (const g of groups) kanaDrill(script, groupItems([g]), 'seed').forEach(wellFormed)
+    }
+  })
+  it('has stroke paths for every kana in the dojo and every kanji in the lab, with matching stroke counts', () => {
+    const map = (strokes as { strokes: Record<string, string[]> }).strokes
+    for (const script of ['hiragana', 'katakana'] as const)
+      for (const [k] of groupItems(kanaGroups(script))) for (const ch of k) expect(map[ch], ch).toBeTruthy()
+    for (const k of KANJI) expect(map[k.char]?.length, k.char).toBe(k.strokes)
+  })
+})
